@@ -1,0 +1,736 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dev Ética</title>
+<style>
+  :root{
+    --plum:#4a3b76; --plum-d:#2e2450; --violet:#7a5ea8;
+    --gold:#d9a441; --gold-d:#a87d26;
+    --bg:#f3eee6; --card:#ffffff; --card2:#faf6ef; --ink:#2b2740; --muted:#7a7390; --line:#e6dfd2;
+    --good:#2f9e6a; --bad:#d35b4f; --warn:#c98a2b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  [hidden]{display:none!important}
+  body{background:
+      radial-gradient(1000px 520px at 85% -8%, #efe7f6 0%, transparent 60%),
+      radial-gradient(900px 560px at -10% 108%, #f8edd6 0%, transparent 55%),
+      var(--bg);
+    color:var(--ink); font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    min-height:100vh; display:flex; align-items:flex-start; justify-content:center;}
+  .wrap{width:100%; max-width:840px; padding:22px 16px 60px;}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .logo{display:flex;align-items:center;gap:9px}
+  .logo .dot{width:12px;height:12px;border-radius:3px;background:var(--gold);box-shadow:0 0 12px rgba(217,164,65,.6)}
+  .logo b{letter-spacing:2px;font-size:11px;color:var(--violet);text-transform:uppercase}
+  .topbtns{display:flex;gap:8px}
+  .chip{font-size:12px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--plum);
+    padding:7px 12px;border-radius:20px;cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--violet);color:var(--plum-d)}
+
+  h1{text-align:center;font-size:32px;line-height:1.12;margin:2px 0 2px;color:var(--plum-d);font-weight:800}
+  .tag{text-align:center;color:var(--gold-d);font-size:14px;font-style:italic;margin-bottom:18px}
+
+  .hud{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);
+       border-radius:14px;padding:11px 16px;margin-bottom:14px;box-shadow:0 6px 18px rgba(74,59,118,.08)}
+  .hud .lvl{font-size:12px;color:var(--violet);text-transform:uppercase;letter-spacing:1px;white-space:nowrap;font-weight:700}
+  .meter{flex:1}
+  .meter .top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px}
+  .bar{height:12px;border-radius:7px;background:#ece6dc;overflow:hidden;border:1px solid var(--line)}
+  .bar>i{display:block;height:100%;width:50%;border-radius:7px;
+    background:linear-gradient(90deg,var(--gold),var(--plum));transition:width .5s ease, background .5s}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;
+    box-shadow:0 16px 38px rgba(74,59,118,.12)}
+  .eyebrow{display:inline-block;font-size:12px;letter-spacing:1px;text-transform:uppercase;
+    color:var(--plum);background:rgba(122,94,168,.12);border:1px solid rgba(122,94,168,.28);
+    padding:4px 10px;border-radius:20px;margin-bottom:14px}
+
+  .illus{display:flex;justify-content:center;margin:6px 0 14px}
+  .illus .ring{width:104px;height:104px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#f3edf9);
+    border:3px solid var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(74,59,118,.14)}
+  .illus svg{width:64px;height:64px}
+
+  .dots{display:flex;gap:7px;justify-content:center;margin-bottom:14px}
+  .dots i{width:9px;height:9px;border-radius:50%;background:#e0d8c9;display:block}
+  .dots i.on{background:var(--gold)} .dots i.done{background:var(--plum)}
+
+  .scene{font-size:17px;line-height:1.55;margin-bottom:8px;color:#36314a;text-align:center}
+  .scene b{color:var(--plum)}
+  .prompt{color:var(--muted);font-size:14px;margin:12px 0 16px;font-weight:600;text-align:center}
+
+  .opts{display:flex;flex-direction:column;gap:12px}
+  .opt{text-align:left;width:100%;background:var(--card2);border:1px solid var(--line);
+    color:var(--ink);padding:15px 16px;border-radius:12px;font-size:15px;line-height:1.4;
+    cursor:pointer;transition:transform .08s, border-color .2s, background .2s;box-shadow:0 2px 6px rgba(74,59,118,.05)}
+  .opt:hover{border-color:var(--violet);transform:translateY(-1px)}
+  .opt:disabled{cursor:default;opacity:.97;transform:none}
+  .opt.pick-good{border-color:var(--good);background:rgba(47,158,106,.12)}
+  .opt.pick-bad{border-color:var(--bad);background:rgba(211,91,79,.12)}
+  .opt.pick-warn{border-color:var(--warn);background:rgba(201,138,43,.14)}
+
+  .fb{margin-top:18px;border-radius:12px;padding:16px;border:1px solid var(--line);background:#faf7f1;display:none}
+  .fb.show{display:block;animation:rise .3s ease}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .fb .verdict{font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  .fb .verdict.g{color:var(--good)} .fb .verdict.b{color:var(--bad)} .fb .verdict.w{color:var(--warn)}
+  .fb .law{margin-top:10px;font-size:13px;color:#4a4360;background:#f1ecf8;border-left:3px solid var(--gold);
+    padding:9px 12px;border-radius:0 8px 8px 0}
+  .fb .law b{color:var(--plum)}
+
+  .nav{margin-top:18px;display:flex;justify-content:flex-end;gap:10px}
+  .btn{background:linear-gradient(90deg,var(--plum),var(--violet));color:#fff;border:none;
+    padding:13px 26px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 8px 20px rgba(74,59,118,.30)}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);box-shadow:none;color:var(--plum)}
+  .btn.gold{background:linear-gradient(90deg,var(--gold),var(--gold-d))}
+
+  .center{text-align:center}
+  .intro-actions{display:flex;flex-direction:column;gap:12px;max-width:340px;margin:22px auto 6px}
+
+  .mcards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin:18px 0 6px}
+  .mcard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;
+    cursor:pointer;transition:.15s;position:relative}
+  .mcard:hover{border-color:var(--violet);transform:translateY(-2px);box-shadow:0 10px 22px rgba(74,59,118,.12)}
+  .mcard .ic{width:46px;height:46px;border-radius:11px;background:#efe7f6;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+  .mcard .ic svg{width:30px;height:30px}
+  .mcard .n{font-size:11px;color:var(--gold-d);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+  .mcard .t{font-weight:800;margin:2px 0;color:var(--plum-d)}
+  .mcard .d{font-size:12.5px;color:var(--muted)}
+  .mcard .st{margin-top:9px;font-size:12px;font-weight:700}
+  .mcard .st.ok{color:var(--good)} .mcard .st.pend{color:var(--muted)}
+  .mcard .star{position:absolute;top:12px;right:14px;font-size:18px}
+
+  .levels{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:18px 0}
+  .lvlcard{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:left}
+  .lvlcard .n{font-size:12px;color:var(--gold-d);letter-spacing:1px;text-transform:uppercase;font-weight:700}
+  .lvlcard .t{font-weight:700;margin:3px 0;color:var(--plum-d)}
+  .lvlcard .d{font-size:13px;color:var(--muted)}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+  .pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:5px 11px;background:var(--card)}
+
+  .badge{width:120px;height:120px;border-radius:50%;margin:6px auto 10px;
+    background:radial-gradient(circle at 50% 35%,#fff,#f3edf9);border:4px solid var(--gold);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 12px 30px rgba(74,59,118,.18)}
+  .badge svg{width:70px;height:70px}
+
+  .score-big{font-size:56px;font-weight:800;color:var(--plum);line-height:1}
+  .rank{font-size:20px;font-weight:800;margin:6px 0 2px;color:var(--plum-d)}
+  .legal{margin-top:20px;text-align:left;background:#faf7f1;border:1px solid var(--line);border-radius:12px;padding:16px;font-size:13px;color:var(--muted)}
+  .legal h4{color:var(--plum-d);font-size:14px;margin:12px 0 4px} .legal h4:first-child{margin-top:0}
+
+  .glos{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+  .glos .row{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .glos .k{display:block;font-weight:800;color:var(--plum);margin-bottom:4px}
+  .glos .v{display:block;font-size:14px;line-height:1.5;color:#4a4360}
+
+  .foot{margin-top:18px;text-align:center;color:var(--muted);font-size:12px}
+  @media(max-width:560px){.mcards,.levels{grid-template-columns:1fr}h1{font-size:25px}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo"><span class="dot"></span><b>NexaTech · Ética y Legislación en TI</b></div>
+    <div class="topbtns" id="topbtns"></div>
+  </div>
+
+  <h1>Dev Ética</h1>
+  <div class="tag">La Ruta del Código Responsable</div>
+
+  <div class="hud" id="hud" hidden>
+    <div class="lvl" id="hudLvl">Nivel 1/4</div>
+    <div class="meter">
+      <div class="top"><span>Reputación profesional</span><span id="repTxt">50 / 100</span></div>
+      <div class="bar"><i id="repBar"></i></div>
+    </div>
+  </div>
+
+  <div id="app" class="card"></div>
+  <div class="foot">Prototipo educativo · Ética y Legislación en TI (E-ELTI-3) · UTEZ 7.º cuatrimestre</div>
+</div>
+
+<script>
+
+const ICON = {
+  code:`<svg viewBox="0 0 72 72"><rect x="6" y="12" width="60" height="48" rx="8" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><path d="M28 30 l-8 6 l8 6" stroke="#4a3b76" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 30 l8 6 l-8 6" stroke="#d9a441" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  bully:`<svg viewBox="0 0 72 72"><path d="M10 16 h40 a6 6 0 0 1 6 6 v16 a6 6 0 0 1 -6 6 H26 l-10 8 v-8 h-6 a6 6 0 0 1 -6 -6 V22 a6 6 0 0 1 6 -6 Z" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><path d="M22 26 l10 8 M32 26 l-10 8" stroke="#d35b4f" stroke-width="3" stroke-linecap="round"/><circle cx="44" cy="30" r="2.5" fill="#4a3b76"/></svg>`,
+  fake:`<svg viewBox="0 0 72 72"><path d="M12 30 v12 h10 l24 12 V18 L22 30 Z" fill="#efe7f6" stroke="#4a3b76" stroke-width="3" stroke-linejoin="round"/><rect x="50" y="24" width="10" height="24" rx="4" fill="#d9a441"/><path d="M24 44 v8 a4 4 0 0 0 8 0 v-5" stroke="#4a3b76" stroke-width="3" fill="none"/></svg>`,
+  shield:`<svg viewBox="0 0 72 72"><path d="M36 8 l24 9 v15 c0 17 -12 28 -24 32 c-12 -4 -24 -15 -24 -32 V17 Z" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><rect x="27" y="34" width="18" height="14" rx="3" fill="#d9a441"/><path d="M30 34 v-4 a6 6 0 0 1 12 0 v4" stroke="#4a3b76" stroke-width="3" fill="none"/></svg>`,
+  ip:`<svg viewBox="0 0 72 72"><path d="M36 10 a17 17 0 0 1 11 30 c-3 3 -4 5 -4 9 H29 c0 -4 -1 -6 -4 -9 A17 17 0 0 1 36 10 Z" fill="#fff7e6" stroke="#4a3b76" stroke-width="3"/><rect x="28" y="52" width="16" height="5" rx="2" fill="#4a3b76"/><rect x="30" y="60" width="12" height="4" rx="2" fill="#4a3b76"/><circle cx="36" cy="29" r="8" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M40 25 a5 5 0 1 0 0 8" fill="none" stroke="#d9a441" stroke-width="3"/></svg>`,
+  userdoc:`<svg viewBox="0 0 72 72"><rect x="24" y="10" width="34" height="46" rx="5" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><line x1="31" y1="23" x2="51" y2="23" stroke="#4a3b76" stroke-width="3"/><line x1="31" y1="31" x2="51" y2="31" stroke="#4a3b76" stroke-width="3"/><line x1="31" y1="39" x2="44" y2="39" stroke="#d9a441" stroke-width="3"/><circle cx="20" cy="38" r="8" fill="#d9a441" stroke="#4a3b76" stroke-width="2"/><path d="M8 58 a12 11 0 0 1 24 0 Z" fill="#d9a441" stroke="#4a3b76" stroke-width="2"/></svg>`,
+  phish:`<svg viewBox="0 0 72 72"><rect x="8" y="22" width="42" height="28" rx="5" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><path d="M8 26 l21 15 l21 -15" fill="none" stroke="#4a3b76" stroke-width="3"/><path d="M56 12 v22 a8 8 0 0 1 -16 0" fill="none" stroke="#d9a441" stroke-width="3" stroke-linecap="round"/><circle cx="56" cy="12" r="3" fill="#d9a441"/></svg>`,
+  server:`<svg viewBox="0 0 72 72"><rect x="12" y="12" width="40" height="17" rx="4" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><rect x="12" y="33" width="40" height="17" rx="4" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><circle cx="20" cy="20" r="2.5" fill="#2f9e6a"/><circle cx="20" cy="41" r="2.5" fill="#d35b4f"/><path d="M50 38 l8 14 h-16 Z" fill="#d9a441" stroke="#4a3b76" stroke-width="2" stroke-linejoin="round"/><line x1="50" y1="43" x2="50" y2="47" stroke="#4a3b76" stroke-width="2.5"/><circle cx="50" cy="50" r="1.4" fill="#4a3b76"/></svg>`,
+  pirate:`<svg viewBox="0 0 72 72"><circle cx="36" cy="36" r="24" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><circle cx="36" cy="36" r="6" fill="#fff" stroke="#4a3b76" stroke-width="2"/><path d="M20 20 L52 52" stroke="#d35b4f" stroke-width="4" stroke-linecap="round"/></svg>`,
+  ai:`<svg viewBox="0 0 72 72"><rect x="17" y="24" width="38" height="28" rx="8" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><circle cx="29" cy="38" r="4" fill="#4a3b76"/><circle cx="43" cy="38" r="4" fill="#d9a441"/><line x1="36" y1="13" x2="36" y2="24" stroke="#4a3b76" stroke-width="3"/><circle cx="36" cy="11" r="3" fill="#d9a441"/><line x1="17" y1="36" x2="11" y2="36" stroke="#4a3b76" stroke-width="3"/><line x1="55" y1="36" x2="61" y2="36" stroke="#4a3b76" stroke-width="3"/></svg>`,
+  license:`<svg viewBox="0 0 72 72"><rect x="18" y="10" width="36" height="46" rx="5" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><circle cx="36" cy="27" r="9" fill="none" stroke="#d9a441" stroke-width="3"/><path d="M33 31 a4.5 4.5 0 1 1 0 -8" fill="none" stroke="#d9a441" stroke-width="3"/><line x1="26" y1="44" x2="46" y2="44" stroke="#4a3b76" stroke-width="3"/><line x1="26" y1="50" x2="40" y2="50" stroke="#4a3b76" stroke-width="3"/></svg>`,
+  cart:`<svg viewBox="0 0 72 72"><path d="M10 14 h9 l6 30 h28 l6 -22 H23" fill="none" stroke="#4a3b76" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><circle cx="28" cy="54" r="4.5" fill="#d9a441" stroke="#4a3b76" stroke-width="2"/><circle cx="50" cy="54" r="4.5" fill="#d9a441" stroke="#4a3b76" stroke-width="2"/></svg>`,
+  key:`<svg viewBox="0 0 72 72"><circle cx="24" cy="30" r="12" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><circle cx="24" cy="30" r="4" fill="#d9a441"/><path d="M33 33 L56 56 M50 50 l6 -6 M44 44 l6 6" stroke="#4a3b76" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`,
+  voice:`<svg viewBox="0 0 72 72"><path d="M12 16 h40 a6 6 0 0 1 6 6 v18 a6 6 0 0 1 -6 6 H30 l-12 9 v-9 h-6 a6 6 0 0 1 -6 -6 V22 a6 6 0 0 1 6 -6 Z" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><line x1="20" y1="26" x2="44" y2="26" stroke="#d9a441" stroke-width="3"/><line x1="20" y1="34" x2="38" y2="34" stroke="#4a3b76" stroke-width="3"/></svg>`,
+  eco:`<svg viewBox="0 0 72 72"><path d="M54 16 C30 14 16 28 16 46 c0 6 2 10 2 10 s4 -20 24 -28 c-14 10 -18 24 -18 30 10 4 34 2 42 -20 4 -12 2 -22 -12 -22 Z" fill="#e6f4ea" stroke="#2f9e6a" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  search:`<svg viewBox="0 0 72 72"><circle cx="32" cy="30" r="16" fill="#efe7f6" stroke="#4a3b76" stroke-width="3"/><circle cx="32" cy="30" r="9" fill="#fff" stroke="#d9a441" stroke-width="3"/><line x1="44" y1="42" x2="58" y2="56" stroke="#4a3b76" stroke-width="4" stroke-linecap="round"/></svg>`,
+  trophy:`<svg viewBox="0 0 72 72"><path d="M22 12 h28 v10 a14 14 0 0 1 -28 0 Z" fill="#fff3d6" stroke="#4a3b76" stroke-width="3"/><path d="M22 16 h-8 a8 8 0 0 0 8 10 M50 16 h8 a8 8 0 0 1 -8 10" fill="none" stroke="#d9a441" stroke-width="3"/><rect x="31" y="36" width="10" height="10" fill="#d9a441"/><rect x="24" y="48" width="24" height="7" rx="2" fill="#4a3b76"/><rect x="28" y="55" width="16" height="5" rx="2" fill="#4a3b76"/></svg>`,
+  medal:`<svg viewBox="0 0 72 72"><path d="M26 10 l8 20 h-14 Z M46 10 l-8 20 h14 Z" fill="#efe7f6" stroke="#4a3b76" stroke-width="2.5" stroke-linejoin="round"/><circle cx="36" cy="44" r="16" fill="#fff3d6" stroke="#d9a441" stroke-width="4"/><path d="M36 36 l3 6 6 .8 -4.5 4.3 1.1 6.2 -5.6 -3 -5.6 3 1.1 -6.2 -4.5 -4.3 6 -.8 Z" fill="#d9a441"/></svg>`
+};
+
+const LEVELS = [
+  { n:"Nivel 1 · El primer día", unit:"Unidad I — Fundamentos de la ética en TIC", icon:"code",
+    scenes:[
+      { img:"code", ctx:"Tu primer día en <b>NexaTech</b>. Un compañero te pasa un módulo que copió de otro proyecto con derechos de autor: <b>“Pégalo y no digas de dónde salió, nadie se dará cuenta.”</b>",
+        q:"¿Qué haces?",
+        opts:[
+          {t:"Lo pego tal cual; total, funciona.", k:"bad",
+           fb:"Eso es plagio y uso de obra ajena sin autorización. Daña tu integridad y expone a la empresa.",
+           law:"El código es una <b>obra protegida</b> por la Ley Federal del Derecho de Autor (LFDA); usarlo sin permiso ni crédito infringe los derechos del autor."},
+          {t:"Le cambio los nombres de las variables para disimular.", k:"bad",
+           fb:"Sigue siendo plagio: ocultar el origen no elimina la falta, la agrava.",
+           law:"Modificar superficialmente una obra ajena no crea una obra nueva; persiste la infracción a la <b>LFDA</b>."},
+          {t:"Busco una librería con licencia libre o pido permiso, y doy el crédito.", k:"good",
+           fb:"Correcto. Reutilizar con licencia adecuada y atribución es ético y legal.",
+           law:"Respeta la <b>LFDA</b> y los principios de integridad y honestidad del desarrollo de software."}
+        ]},
+      { img:"bully", ctx:"En el chat del equipo empiezan a burlarse de una compañera por un error que subió a producción. Los mensajes suben de tono.",
+        q:"¿Cómo reaccionas?",
+        opts:[
+          {t:"Me uno a las bromas para encajar.", k:"bad",
+           fb:"Participar en el hostigamiento es ciberacoso y vulnera la dignidad de la persona.",
+           law:"El <b>ciberacoso</b> es una falta ética grave y puede generar responsabilidad legal por daño moral."},
+          {t:"No digo nada y sigo trabajando.", k:"warn",
+           fb:"Guardar silencio evita el conflicto, pero permite que el acoso continúe.",
+           law:"La ética profesional incluye un <b>deber de actuar</b> frente a conductas que dañan a terceros."},
+          {t:"Freno la conversación con respeto y propongo revisar el error en equipo.", k:"good",
+           fb:"Correcto. Proteges a la persona y conviertes el error en aprendizaje colectivo.",
+           law:"Aplica los <b>valores</b> de respeto y responsabilidad y un buen modelo de toma de decisiones éticas."}
+        ]},
+      { img:"fake", ctx:"Un compañero propone publicar en las redes de <b>NexaTech</b> una noticia alarmante <b>sin verificar</b> para volverse viral: “Si es mentira, luego lo borramos.”",
+        q:"¿Qué haces?",
+        opts:[
+          {t:"La publico; lo importante es ganar seguidores.", k:"bad",
+           fb:"Difundir información falsa es desinformación y daña a los usuarios y a la reputación de la empresa.",
+           law:"Viola los principios de <b>veracidad y responsabilidad</b> en el uso de las TIC y puede generar responsabilidad por daños."},
+          {t:"Verifico la información antes y solo publico lo comprobado.", k:"good",
+           fb:"Correcto. La verificación previa evita la desinformación y protege a la audiencia.",
+           law:"Aplica el <b>uso ético y responsable de la información</b> y el deber de no difundir contenido falso."},
+          {t:"La publico, pero aclaro después que “no estaba confirmada”.", k:"warn",
+           fb:"El daño ya se causó al difundirla; la aclaración tardía no lo repara.",
+           law:"La <b>responsabilidad</b> sobre la información es previa a su publicación, no posterior."}
+        ]},
+      { img:"key", ctx:"Para terminar rápido, un compañero deja las <b>contraseñas de la base de datos escritas dentro del código</b> que subirán a un repositorio público.",
+        q:"¿Qué haces?",
+        opts:[
+          {t:"Lo subo así; igual nadie revisa el código.", k:"bad",
+           fb:"Exponer credenciales es una falla de seguridad grave que puede causar un robo de datos.",
+           law:"Incumple el principio de <b>seguridad</b> (elemento ético fundamental de las TIC) y el deber de proteger la información."},
+          {t:"Saco las contraseñas del código y las guardo en variables de entorno seguras.", k:"good",
+           fb:"Correcto. Proteges las credenciales y reduces el riesgo de un incidente.",
+           law:"Aplica la <b>seguridad y la responsabilidad</b> (Art. 19 de la LFPDPPP: medidas de seguridad de los datos)."},
+          {t:"Las dejo, pero pongo el repositorio en privado.", k:"warn",
+           fb:"Baja el riesgo, pero poner contraseñas en el código sigue siendo una mala práctica.",
+           law:"Las credenciales nunca van en el código; la <b>seguridad</b> se diseña, no se improvisa."}
+        ]},
+      { img:"ip", dif:"Fácil", ctx:"Terminas un proyecto en equipo y vas a subirlo. ¿Está bien presentar como <b>tuyo</b> el trabajo que en realidad hicieron tus compañeros?",
+        q:"¿Qué es lo correcto?",
+        opts:[
+          {t:"Sí, al final yo lo entrego.", k:"bad", fb:"Adjudicarte el trabajo ajeno es deshonesto y una falta de integridad.", law:"Viola la <b>honestidad</b> y el reconocimiento de la autoría (valores y LFDA)."},
+          {t:"No; doy crédito a cada quien por lo que hizo.", k:"good", fb:"Correcto. Reconocer la autoría es un principio ético básico.", law:"Aplica la <b>honestidad</b> y el respeto a los derechos de autor."},
+          {t:"Pongo solo mi nombre y agradezco “al equipo” en general.", k:"warn", fb:"Mejor que nada, pero diluye el crédito real de cada persona.", law:"El <b>reconocimiento de autoría</b> debe ser claro y específico."}
+        ]},
+      { img:"license", dif:"Difícil", ctx:"Usas una librería con licencia <b>MIT</b> dentro de un producto que venderás. Es software libre, pero tiene condiciones.",
+        q:"¿Qué estás obligado a hacer?",
+        opts:[
+          {t:"Nada; como es libre, puedo quitar todo y venderlo como mío.", k:"bad", fb:"“Libre” no es “sin reglas”: la MIT obliga a conservar el aviso.", law:"La licencia <b>MIT</b> exige conservar el aviso de copyright y el texto de la licencia originales."},
+          {t:"Conservar el aviso de copyright y el texto de la licencia MIT.", k:"good", fb:"Correcto. Cumples la condición de atribución de la licencia.", law:"El <b>licenciamiento</b> permisivo (MIT) requiere mantener la atribución del autor original."},
+          {t:"Cambiar la licencia de la librería por una mía.", k:"bad", fb:"No puedes relicenciar código ajeno; solo cumplir sus términos.", law:"Relicenciar una obra de terceros infringe su <b>licencia</b> y la LFDA."}
+        ]}
+    ]},
+  { n:"Nivel 2 · Los datos de los usuarios", unit:"Unidad II — Datos personales y propiedad", icon:"shield",
+    scenes:[
+      { img:"shield", ctx:"NexaTech lanza su app y hay que registrar usuarios. El líder dice: <b>“Pide todos los datos que puedas, luego vemos para qué sirven.”</b>",
+        q:"¿Cómo manejas los datos?",
+        opts:[
+          {t:"Recabo todo (incluso datos sensibles) sin avisar; después los anonimizo.", k:"bad",
+           fb:"Recabar sin informar ni pedir permiso es ilegal; “anonimizar después” no salva la captura inicial.",
+           law:"Viola los <b>Art. 8, 9, 15 y 16 de la LFPDPPP</b>: consentimiento, deber de información y aviso de privacidad previo."},
+          {t:"Pido solo los datos necesarios, con aviso de privacidad y consentimiento.", k:"good",
+           fb:"Correcto. Minimización de datos, finalidad clara y consentimiento informado.",
+           law:"Cumple los principios de <b>licitud, finalidad y proporcionalidad</b> de la LFPDPPP."},
+          {t:"Copio el aviso de privacidad de otra empresa para ahorrar tiempo.", k:"warn",
+           fb:"Un aviso genérico no refleja tus datos ni fines reales y puede ser inválido (además de plagio).",
+           law:"El aviso debe ser propio y específico conforme a los <b>Art. 15–16 de la LFPDPPP</b>."}
+        ]},
+      { img:"ip", ctx:"Tu equipo creó un <b>algoritmo original</b> y también el <b>logotipo</b> de la app. Quieres protegerlos correctamente.",
+        q:"¿Qué figura jurídica aplica?",
+        opts:[
+          {t:"Todo con patente, porque es tecnología.", k:"bad",
+           fb:"Confusión común: no toda creación se patenta. El software y el diseño no son invenciones industriales en sí.",
+           law:"Las <b>patentes (LFPPI)</b> protegen invenciones técnicas novedosas, no obras creativas."},
+          {t:"El código y el logo con derechos de autor; una invención técnica, con patente.", k:"good",
+           fb:"Correcto. Distingues bien las figuras de propiedad intelectual.",
+           law:"Código y diseño → <b>Derechos de autor (LFDA)</b>; invención técnica → <b>patente (LFPPI)</b>."},
+          {t:"No hace falta registrar nada, es nuestro y ya.", k:"warn",
+           fb:"Sin gestión de licencias y registro quedas desprotegido ante copias o disputas.",
+           law:"La protección se fortalece registrando y licenciando conforme a la <b>LFDA / LFPPI</b>."}
+        ]},
+      { img:"userdoc", ctx:"Una usuaria escribe: <b>“Quiero saber qué datos míos tienen y que eliminen los que ya no usan.”</b> Tu jefe dice: “Ignórala, da flojera.”",
+        q:"¿Qué procede?",
+        opts:[
+          {t:"Ignorar la solicitud; es mucho trámite.", k:"bad",
+           fb:"La persona tiene derecho a acceder y cancelar sus datos; negarlo incumple la ley.",
+           law:"Vulnera los <b>derechos ARCO</b> (Acceso, Rectificación, Cancelación y Oposición) de la LFPDPPP."},
+          {t:"Atender la solicitud: mostrar sus datos y borrar los innecesarios.", k:"good",
+           fb:"Correcto. Respondes al derecho de la persona sobre su propia información.",
+           law:"Cumple el <b>derecho de petición y los derechos ARCO</b> previstos en la LFPDPPP."},
+          {t:"Pedirle que acredite su identidad y responder dentro del plazo legal.", k:"good",
+           fb:"También correcto: verificar al titular y responder en tiempo es el procedimiento adecuado.",
+           law:"La <b>LFPDPPP</b> permite verificar al titular y fija plazos de respuesta a las solicitudes ARCO."}
+        ]},
+      { img:"voice", ctx:"En la red social de la empresa, un usuario publica una <b>crítica fuerte pero respetuosa</b> sobre un producto. Un directivo pide borrarla “porque se ve mal”.",
+        q:"¿Qué procede?",
+        opts:[
+          {t:"La borro; el jefe manda.", k:"bad",
+           fb:"Eliminar una opinión legítima solo porque incomoda es censura.",
+           law:"Vulnera la <b>libertad de expresión</b> (Art. 6 y 7 de la CPEUM); una crítica respetuosa es un derecho."},
+          {t:"La dejo; es una opinión legítima y respondo con información.", k:"good",
+           fb:"Correcto. Respetas la libertad de expresión y aprovechas la retroalimentación.",
+           law:"Protege la <b>libertad de expresión</b> y el derecho a la información (CPEUM)."},
+          {t:"Solo quitaría comentarios que fueran amenazas, insultos o difamación.", k:"good",
+           fb:"Bien visto: la libertad de expresión tiene límites, pero no ampara censurar una crítica legítima.",
+           law:"La <b>libertad de expresión</b> tiene límites legales (difamación, amenazas), no la opinión crítica."}
+        ]},
+      { img:"userdoc", dif:"Fácil", ctx:"Quieres poner en la página principal la <b>foto de un cliente</b> usando tu app, que tomaste de su perfil.",
+        q:"¿Puedes publicarla?",
+        opts:[
+          {t:"Sí, su perfil es público.", k:"bad", fb:"La imagen de una persona es un dato personal; necesitas su permiso.", law:"Usarla sin consentimiento viola la <b>protección de datos</b> y el derecho a la propia imagen (LFPDPPP)."},
+          {t:"No, sin su consentimiento expreso no debo usarla.", k:"good", fb:"Correcto. La imagen requiere autorización de la persona.", law:"El <b>consentimiento</b> es obligatorio para tratar la imagen (dato personal)."},
+          {t:"La uso, pero le pongo un filtro para que no se note.", k:"bad", fb:"Sigue siendo su imagen; disimularla no da permiso.", law:"Sin <b>consentimiento</b>, el uso de la imagen es ilícito."}
+        ]},
+      { img:"shield", dif:"Difícil", ctx:"Quieres guardar la base de usuarios en un <b>servicio en la nube de otro país</b>, operado por un tercero.",
+        q:"¿Qué debes hacer primero?",
+        opts:[
+          {t:"Nada; la nube es de un proveedor serio.", k:"bad", fb:"Falta base legal: informar y asegurar el tratamiento por el tercero.", law:"La <b>transferencia</b> y el encargo de datos exigen aviso de privacidad y garantías (LFPDPPP)."},
+          {t:"Informarlo en el aviso de privacidad y firmar un contrato que obligue al proveedor a proteger los datos.", k:"good", fb:"Correcto. Regulas al encargado y respetas el deber de información.", law:"La <b>LFPDPPP</b> exige regular al encargado (tercero) y la transferencia de datos."},
+          {t:"Encriptar y ya; no hace falta avisar.", k:"warn", fb:"Encriptar ayuda, pero no sustituye el aviso ni el contrato.", law:"La <b>seguridad</b> no reemplaza el deber de información ni el acuerdo con el encargado."}
+        ]}
+    ]},
+  { n:"Nivel 3 · El ataque", unit:"Unidad III — Delitos informáticos", icon:"server",
+    scenes:[
+      { img:"phish", ctx:"Llega un correo: <b>“Tu cuenta corporativa será suspendida. Confirma tu usuario y contraseña en este enlace.”</b> El dominio se ve raro.",
+        q:"¿Qué es y qué haces?",
+        opts:[
+          {t:"Ingreso mis datos rápido para no perder la cuenta.", k:"bad",
+           fb:"Caíste en phishing: entregaste credenciales a un atacante.",
+           law:"El <b>phishing</b> es fraude por medios informáticos, un delito tipificado contra el patrimonio."},
+          {t:"Reconozco que es phishing, no hago clic y lo reporto a seguridad.", k:"good",
+           fb:"Correcto. Identificas el fraude y aplicas prevención.",
+           law:"Es un <b>delito informático</b> (fraude/estafa); la prevención y el reporte son parte del compliance."},
+          {t:"Lo reenvío a mis compañeros “por si acaso”.", k:"warn",
+           fb:"Difundir el correo amplía el riesgo de que alguien caiga.",
+           law:"Ante un posible <b>fraude informático</b> se reporta al área responsable, no se reenvía."}
+        ]},
+      { img:"server", ctx:"Un ex-empleado molesto entra con una contraseña vieja y <b>borra la base de datos de producción</b>.",
+        q:"¿Cómo se clasifica esto?",
+        opts:[
+          {t:"Es solo una falta de ética, sin consecuencias legales.", k:"bad",
+           fb:"Error: destruir información ajena es un delito tipificado, no una simple falta.",
+           law:"Es <b>daño/sabotaje informático</b>, sancionado con prisión en el Código Penal Federal (delitos informáticos)."},
+          {t:"Es un delito de daño a sistemas; se denuncia y se restaura desde respaldo.", k:"good",
+           fb:"Correcto. Clasificas el delito y aplicas la medida de continuidad.",
+           law:"<b>Delito contra sistemas de información</b>; revela además la importancia de respaldos y control de accesos."},
+          {t:"Nada, para eso están los respaldos.", k:"warn",
+           fb:"El respaldo mitiga el daño, pero el acto sigue siendo un delito que debe denunciarse.",
+           law:"La existencia de respaldo no borra la <b>responsabilidad penal</b> del atacante."}
+        ]},
+      { img:"pirate", ctx:"Para ahorrar costos, el equipo propone instalar <b>software “crackeado”</b> (pirata) en los servidores de producción.",
+        q:"¿Qué haces?",
+        opts:[
+          {t:"Lo instalo; nadie revisa esas licencias.", k:"bad",
+           fb:"Usar software pirata es un delito contra la propiedad intelectual y un riesgo de seguridad.",
+           law:"Constituye un <b>delito contra la propiedad intelectual</b> e infringe la LFDA y el licenciamiento del software."},
+          {t:"Uso software con licencia válida o alternativas de código abierto.", k:"good",
+           fb:"Correcto. Cumples la ley y reduces riesgos de seguridad.",
+           law:"Respeta los <b>derechos de autor y el licenciamiento</b> (LFDA) y la responsabilidad social de la empresa."},
+          {t:"Lo instalo solo “mientras compramos la licencia”.", k:"warn",
+           fb:"Aunque sea temporal, el uso sin licencia ya es una infracción.",
+           law:"El uso no autorizado, aun breve, infringe la <b>propiedad intelectual</b>."}
+        ]},
+      { img:"eco", ctx:"La empresa renovará 200 computadoras. Alguien propone <b>tirar los equipos viejos a la basura común</b> para no gastar en reciclaje.",
+        q:"¿Qué recomiendas?",
+        opts:[
+          {t:"Tirarlos a la basura; es lo más barato.", k:"bad",
+           fb:"Los equipos tienen materiales tóxicos; tirarlos contamina y es irresponsable.",
+           law:"Contraviene la <b>responsabilidad social y ambiental</b> en el área TIC (manejo de residuos electrónicos)."},
+          {t:"Llevarlos a un centro de reciclaje de residuos electrónicos y donar los que sirvan.", k:"good",
+           fb:"Correcto. Reduces el impacto ambiental y generas valor social.",
+           law:"Cumple la <b>responsabilidad social y ambiental</b> y la gestión de residuos electrónicos (e-waste)."},
+          {t:"Guardarlos en la bodega indefinidamente.", k:"warn",
+           fb:"Solo pospone el problema y ocupa espacio sin resolver el impacto.",
+           law:"La <b>responsabilidad ambiental</b> exige una gestión real de los residuos, no almacenarlos."}
+        ]},
+      { img:"key", dif:"Fácil", ctx:"Consigues la <b>contraseña de un compañero</b> y entras a revisar sus mensajes “por curiosidad”.",
+        q:"¿Esto es…?",
+        opts:[
+          {t:"Nada grave, solo vi; no borré nada.", k:"bad", fb:"Entrar a una cuenta ajena sin permiso es acceso no autorizado: un delito.", law:"El <b>acceso no autorizado</b> a sistemas o cuentas es un delito informático."},
+          {t:"Un delito de acceso no autorizado, aunque no modifique nada.", k:"good", fb:"Correcto. El solo acceso sin permiso ya es ilícito.", law:"El acceso indebido a información ajena está tipificado como <b>delito</b>."},
+          {t:"Válido, si no cambio su contraseña.", k:"bad", fb:"No: lo que falta es el permiso, no el cambio de contraseña.", law:"Lo ilícito es el <b>acceso sin autorización</b>, no el daño posterior."}
+        ]},
+      { img:"pirate", dif:"Difícil", ctx:"Descargas por torrent una película con derechos de autor <b>solo para verla tú</b> en casa.",
+        q:"¿Es legal?",
+        opts:[
+          {t:"Sí, es para uso personal y no la vendo.", k:"bad", fb:"El “uso personal” no legaliza descargar obra protegida de una fuente ilegal.", law:"Es una <b>infracción a los derechos de autor</b> (LFDA): reproducción no autorizada."},
+          {t:"No; descargar de una fuente no autorizada infringe los derechos de autor.", k:"good", fb:"Correcto. La obra está protegida aunque sea para ti.", law:"La reproducción sin permiso infringe la <b>LFDA</b>, aun sin fines de lucro."},
+          {t:"Legal, si la borro después de verla.", k:"bad", fb:"Borrarla después no elimina la infracción ya cometida.", law:"La <b>infracción</b> ocurre al reproducir la obra sin autorización."}
+        ]}
+    ]},
+  { n:"Nivel 4 · La IA de NexaTech", unit:"Unidad IV — Aplicaciones de la ética y la legislación", icon:"ai",
+    scenes:[
+      { img:"ai", ctx:"La IA de reclutamiento de NexaTech <b>rechaza sistemáticamente a más mujeres</b> para puestos técnicos. “Así salió del modelo”, dicen.",
+        q:"¿Qué haces?",
+        opts:[
+          {t:"Lo dejo así; el algoritmo es objetivo.", k:"bad",
+           fb:"Un modelo entrenado con datos sesgados reproduce y amplifica la discriminación.",
+           law:"Vulnera el <b>Art. 1° de la CPEUM</b> (no discriminación) y los principios de una IA ética."},
+          {t:"Audito el sesgo, corrijo los datos y agrego revisión humana.", k:"good",
+           fb:"Correcto. Mitigas el sesgo y evitas decisiones automatizadas injustas.",
+           law:"Aplica <b>gobernanza de IA</b>: auditoría de equidad, explicabilidad y supervisión humana."},
+          {t:"Oculto el problema para no retrasar el lanzamiento.", k:"bad",
+           fb:"Ocultarlo suma una falta ética y un posible fraude a los afectados.",
+           law:"Contraviene la transparencia y la <b>responsabilidad social</b> exigible a los sistemas de IA."}
+        ]},
+      { img:"license", ctx:"Quieres liberar tu propio software para que la comunidad lo use y <b>lo mejore, pero que siga siendo abierto</b> para todos.",
+        q:"¿Qué licencia eliges?",
+        opts:[
+          {t:"“Todos los derechos reservados”, cerrado.", k:"warn",
+           fb:"Es válido, pero impide justo lo que quieres: que otros lo usen y mejoren libremente.",
+           law:"El <b>Copyright</b> cerrado reserva todos los derechos; no permite reutilización abierta."},
+          {t:"Una licencia Copyleft (p. ej. GPL).", k:"good",
+           fb:"Correcto. Permite usar y modificar, obligando a mantenerlo abierto.",
+           law:"El <b>Copyleft</b> garantiza que las obras derivadas conserven la misma libertad (licenciamiento abierto)."},
+          {t:"Lo subo sin ninguna licencia.", k:"bad",
+           fb:"Sin licencia, legalmente nadie puede reutilizarlo con seguridad: genera incertidumbre jurídica.",
+           law:"Sin <b>licencia</b> explícita aplican por defecto todos los derechos reservados; nadie sabe qué puede hacer."}
+        ]},
+      { img:"cart", ctx:"La tienda en línea de NexaTech usa <b>“patrones oscuros”</b>: casillas premarcadas y el costo real de envío aparece hasta el último paso.",
+        q:"¿Qué haces como responsable?",
+        opts:[
+          {t:"Lo dejo así; aumenta las ventas.", k:"bad",
+           fb:"Engañar al comprador vulnera sus derechos y la confianza en la tienda.",
+           law:"Contraviene la <b>protección al consumidor</b> en el comercio electrónico: información clara, veraz y completa."},
+          {t:"Muestro el precio total y las condiciones desde el inicio, sin casillas engañosas.", k:"good",
+           fb:"Correcto. Transparencia y consentimiento real del consumidor.",
+           law:"Cumple los principios de <b>comercio electrónico ético y protección al consumidor</b> (LFPC)."},
+          {t:"Dejo las casillas, pero pongo las condiciones en letra chica.", k:"warn",
+           fb:"La letra chica no sustituye la información clara; sigue siendo una práctica engañosa.",
+           law:"La <b>protección al consumidor</b> exige información clara y visible, no oculta."}
+        ]},
+      { img:"search", ctx:"Para un estudio, el equipo quiere <b>extraer (scraping) miles de perfiles y publicaciones</b> de redes sociales sin avisar a las personas.",
+        q:"¿Qué haces?",
+        opts:[
+          {t:"Extraigo todo; al final es información pública.", k:"bad",
+           fb:"Que sea visible no significa que puedas recopilarla y usarla libremente sin consentimiento.",
+           law:"La <b>ética en la investigación en línea</b> exige consentimiento y respeto a la privacidad, aun con datos “públicos” (LFPDPPP)."},
+          {t:"Pido consentimiento, anonimizo y uso solo los datos necesarios para el estudio.", k:"good",
+           fb:"Correcto. Investigas de forma ética y respetando a las personas.",
+           law:"Aplica la <b>ética en la investigación en línea</b>: consentimiento informado, anonimización y minimización."},
+          {t:"Extraigo los datos, pero les quito los nombres.", k:"warn",
+           fb:"Quitar nombres ayuda, pero sin consentimiento ni control sigue siendo problemático.",
+           law:"La anonimización no sustituye el <b>consentimiento</b> ni los límites éticos de la investigación."}
+        ]},
+      { img:"cart", dif:"Fácil", ctx:"En tu tienda en línea, un cliente quiere saber el <b>precio final con impuestos y envío</b> antes de pagar.",
+        q:"¿Qué es lo correcto?",
+        opts:[
+          {t:"Mostrar el precio total, claro y completo, antes de pagar.", k:"good", fb:"Correcto. El consumidor debe conocer el costo real antes de decidir.", law:"La <b>LFPC</b> exige precios claros, completos y sin cargos ocultos."},
+          {t:"Mostrar solo el precio base y sumar todo al final.", k:"bad", fb:"Ocultar cargos hasta el final engaña al consumidor.", law:"Esconder costos vulnera la <b>protección al consumidor</b> (LFPC)."},
+          {t:"Depende; si pregunta, le digo.", k:"warn", fb:"La información debe estar visible, no solo si el cliente la pide.", law:"La <b>transparencia</b> al consumidor es obligatoria, no opcional."}
+        ]},
+      { img:"ai", dif:"Difícil", ctx:"Un <b>chatbot de IA</b> de la empresa empieza a dar <b>consejos médicos</b> a los usuarios sin supervisión.",
+        q:"¿Cuál es el principal problema ético?",
+        opts:[
+          {t:"Ninguno, si el modelo es muy preciso.", k:"bad", fb:"La precisión no basta: faltan supervisión, responsabilidad y advertencias.", law:"Una IA que afecta la salud exige <b>supervisión humana, transparencia y responsabilidad</b>."},
+          {t:"Falta supervisión humana y advertir sus límites; puede causar daño.", k:"good", fb:"Correcto. La IA en temas sensibles necesita control y responsabilidad.", law:"Principios de <b>IA ética</b>: supervisión humana, transparencia y rendición de cuentas."},
+          {t:"Basta con poner “sin garantía” en letra chica.", k:"warn", fb:"Un descargo mínimo no sustituye la supervisión ni la responsabilidad real.", law:"La <b>responsabilidad</b> por los efectos de la IA no se elimina con un aviso pequeño."}
+        ]}
+    ]}
+];
+
+const RETOS = [
+  { q:"Un compañero usó una imagen de internet que “no tenía el símbolo ©”. ¿Qué es lo correcto?",
+    opts:[
+      {t:"Si no aparece el símbolo ©, la imagen es libre y puedo usarla.", ok:false},
+      {t:"Debo verificar la licencia; sin permiso expreso, se asume protegida.", ok:true}
+    ],
+    law:"La ausencia del símbolo © no significa que la obra sea libre: sigue protegida por la LFDA." },
+  { q:"Una usuaria dio su correo solo para recibir su factura. ¿Puedes usarlo también para enviarle publicidad?",
+    opts:[
+      {t:"Sí, ya me lo dio; puedo usarlo para lo que quiera.", ok:false},
+      {t:"No, solo para la finalidad que autorizó (su factura).", ok:true}
+    ],
+    law:"Principio de finalidad (LFPDPPP): los datos solo se usan para el fin que la persona autorizó." },
+  { q:"Encuentras una falla que te deja entrar a otro sistema. Solo “miras”, sin tocar nada. ¿Es delito?",
+    opts:[
+      {t:"No, porque no modifiqué ni borré nada.", ok:false},
+      {t:"Sí, el acceso no autorizado ya es delito, aunque no cambie nada.", ok:true}
+    ],
+    law:"El acceso no autorizado a un sistema es delito informático por sí mismo, aunque no haya daño." },
+  { q:"Tu IA acierta el 95 %. ¿Puedes dejar que decida sola a quién se le aprueba un crédito?",
+    opts:[
+      {t:"Sí, con 95 % de acierto es suficiente para automatizar la decisión.", ok:false},
+      {t:"No, las decisiones que afectan derechos requieren revisión humana.", ok:true}
+    ],
+    law:"Las decisiones automatizadas que afectan derechos exigen supervisión humana y derecho a impugnarlas." }
+];
+
+const GLOSARIO = [
+  ["CPEUM","Constitución Política de los Estados Unidos Mexicanos. Art. 1° (no discriminación) y Art. 16 (protección de datos y privacidad)."],
+  ["LFPDPPP","Ley Federal de Protección de Datos Personales en Posesión de los Particulares: consentimiento, aviso de privacidad y derechos ARCO."],
+  ["LFDA","Ley Federal del Derecho de Autor: protege obras como el código, el diseño y los contenidos."],
+  ["LFPPI","Ley Federal de Protección a la Propiedad Industrial: patentes y marcas (invenciones técnicas, signos distintivos)."],
+  ["Código Penal Federal","Tipifica los delitos informáticos: fraude, daño/sabotaje a sistemas y delitos contra la propiedad intelectual."],
+  ["LFPC","Ley Federal de Protección al Consumidor: información clara y veraz en el comercio electrónico."],
+  ["Copyright / Copyleft","Modelos de licenciamiento: el primero reserva derechos; el segundo mantiene la obra abierta para usar y mejorar."]
+];
+
+const scores = [null,null,null,null];
+let L=0, S=0, rep=50, answered=false;
+let cur=[];
+const PICK=4;
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function pickScenes(pool){ return shuffle(pool.slice()).slice(0,Math.min(PICK,pool.length)).map(sc=>({...sc,opts:shuffle(sc.opts.slice())})); }
+function difChip(d){ d=d||'Media'; const c=d==='Fácil'?'#2f9e6a':d==='Difícil'?'#d35b4f':'#c98a2b';
+  return `<span style="font-size:11px;font-weight:700;color:${c};border:1px solid ${c};border-radius:12px;padding:2px 9px;margin-left:6px">${d}</span>`; }
+const app=document.getElementById('app');
+const hud=document.getElementById('hud');
+const topbtns=document.getElementById('topbtns');
+
+function setTop(mode){
+
+  if(mode==='home'){ topbtns.innerHTML=''; }
+  else if(mode==='play'){ topbtns.innerHTML=`<button class="chip" onclick="menu()">☰ Menú</button><button class="chip" onclick="intro()">⏻ Salir</button>`; }
+  else { topbtns.innerHTML=`<button class="chip" onclick="menu()">☰ Menú</button>`; }
+}
+function setRep(v){
+  rep=Math.max(0,Math.min(100,v));
+  const bar=document.getElementById('repBar'), txt=document.getElementById('repTxt');
+  if(bar){bar.style.width=rep+'%'; txt.textContent=rep+' / 100';
+    bar.style.background = rep>=66 ? 'linear-gradient(90deg,#1e6f3c,#2ec27a)'
+      : rep>=40 ? 'linear-gradient(90deg,#b8860b,#e6a93b)' : 'linear-gradient(90deg,#8a2b24,#e2574c)';}
+}
+
+function intro(){
+  hud.hidden=true; setTop('home');
+  app.innerHTML=`
+    <div class="center">
+      <span class="eyebrow">Proyecto final · Juego educativo</span>
+      <p class="scene">Entras como <b>becario de TI</b> a la startup <b>NexaTech</b>. Enfrentarás decisiones de <b>ética y legislación en TI</b>: cada una cambia tu <b>reputación profesional</b> y te explica la ley o el principio aplicable.</p>
+    </div>
+    <div class="intro-actions">
+      <button class="btn" onclick="menu()">▶ Jugar</button>
+      <button class="btn gold" onclick="menu()">☷ Elegir nivel</button>
+      <button class="btn ghost" onclick="howto('home')">❔ Cómo jugar</button>
+      <button class="btn ghost" onclick="glosario('home')">⚖ Glosario de leyes</button>
+    </div>
+    <div class="pills"><span class="pill">4 niveles = 4 unidades</span><span class="pill">preguntas que cambian</span><span class="pill">fáciles y difíciles</span><span class="pill">reto si fallas</span></div>`;
+}
+
+function howto(from){
+  hud.hidden=true; setTop('sub');
+  app.innerHTML=`
+    <span class="eyebrow">❔ Cómo jugar</span>
+    <div class="glos">
+      <div class="row"><div class="k">1 · Objetivo</div><div class="v">Eres becario de TI en NexaTech. Toma la decisión más ética y legal en cada situación para subir tu <b>reputación profesional</b> (0 a 100).</div></div>
+      <div class="row"><div class="k">2 · Niveles</div><div class="v">Hay 4 niveles (uno por unidad de la materia). Entra desde el menú al que quieras.</div></div>
+      <div class="row"><div class="k">3 · Responde</div><div class="v">En cada escenario elige una opción. Verás si fue buena, regular o mala, cuántos puntos ganas o pierdes y la <b>ley o principio</b> que aplica.</div></div>
+      <div class="row"><div class="k">4 · Dificultad</div><div class="v">Cada pregunta trae una etiqueta: <b>Fácil</b>, <b>Media</b> o <b>Difícil</b>. Las preguntas <b>cambian cada vez que juegas o reinicias</b>.</div></div>
+      <div class="row"><div class="k">5 · Reto 🔒</div><div class="v">Si terminas un nivel con menos de 60/100, debes resolver un <b>acertijo</b> con opciones muy parecidas para desbloquearlo.</div></div>
+      <div class="row"><div class="k">6 · Resultado</div><div class="v">Al completar los niveles verás tu puntaje final, tu nivel de desempeño y el glosario de leyes.</div></div>
+    </div>
+    <div class="nav" style="justify-content:center">
+      <button class="btn" onclick="${from==='home'?'intro()':'menu()'}">← Volver</button>
+    </div>`;
+}
+
+function menu(){
+  hud.hidden=true; setTop('home');
+  const done=scores.filter(s=>s!==null).length;
+  app.innerHTML=`
+    <span class="eyebrow">Menú · Elige un nivel</span>
+    <div class="mcards">
+      ${LEVELS.map((l,i)=>{
+        const s=scores[i];
+        const star = s!==null?'<span class="star">⭐</span>':'';
+        const st = s!==null?`<div class="st ok">✔ Completado · mejor: ${s}/100</div>`:`<div class="st pend">○ Pendiente</div>`;
+        return `<div class="mcard" onclick="startLevel(${i})">${star}
+          <div class="ic">${ICON[l.icon]}</div>
+          <div class="n">${l.n.split('·')[0].trim()}</div>
+          <div class="t">${l.n.split('·')[1].trim()}</div>
+          <div class="d">${l.unit}</div>${st}</div>`;
+      }).join('')}
+    </div>
+    <div class="nav" style="justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost" onclick="howto('menu')">❔ Cómo jugar</button>
+      <button class="btn ghost" onclick="glosario('menu')">⚖ Glosario de leyes</button>
+      <button class="btn" onclick="finalScreen()">★ Resultado final ${done<4?`(${done}/4)`:''}</button>
+    </div>`;
+}
+
+function glosario(from){
+  hud.hidden=true; setTop('sub');
+  app.innerHTML=`
+    <span class="eyebrow">Glosario de leyes citadas</span>
+    <div class="glos">
+      ${GLOSARIO.map(g=>`<div class="row"><div class="k">${g[0]}</div><div class="v">${g[1]}</div></div>`).join('')}
+    </div>
+    <div class="nav" style="justify-content:center">
+      <button class="btn" onclick="${from==='home'?'intro()':'menu()'}">← Volver</button>
+    </div>`;
+}
+
+function startLevel(i){
+  L=i; S=0; setRep(50); answered=false;
+  cur=pickScenes(LEVELS[L].scenes);
+  hud.hidden=false; setTop('play');
+  const l=LEVELS[L];
+  document.getElementById('hudLvl').textContent='Nivel '+(L+1)+'/4';
+  app.innerHTML=`
+    <div class="center">
+      <div class="illus"><div class="ring">${ICON[l.icon]}</div></div>
+      <span class="eyebrow">${l.n}</span>
+      <h2 style="font-size:21px;margin:4px 0 6px;color:var(--plum-d)">${l.unit}</h2>
+      <p class="scene" style="color:var(--muted)">Este nivel tiene ${cur.length} decisiones (elegidas al azar). ¡Suerte!</p>
+    </div>
+    <div class="nav" style="justify-content:center"><button class="btn" onclick="renderScene(0)">Entrar al nivel →</button></div>`;
+}
+
+function renderScene(si){
+  answered=false; setTop('play');
+  const l=LEVELS[L], sc=cur[si];
+  const dots=cur.map((_,i)=>`<i class="${i<si?'done':i===si?'on':''}"></i>`).join('');
+  app.innerHTML=`
+    <span class="eyebrow">${l.n} · Escenario ${si+1}/${cur.length}</span>${difChip(sc.dif)}
+    <div class="dots">${dots}</div>
+    <div class="illus"><div class="ring">${ICON[sc.img]}</div></div>
+    <p class="scene">${sc.ctx}</p>
+    <p class="prompt">${sc.q}</p>
+    <div class="opts" id="opts">
+      ${sc.opts.map((o,i)=>`<button class="opt" onclick="choose(${si},${i})">${o.t}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <div class="nav" id="nav"></div>`;
+}
+
+function choose(si,oi){
+  if(answered) return; answered=true;
+  const sc=cur[si], o=sc.opts[oi];
+  const delta = o.k==='good'?12 : o.k==='warn'?-3 : -10;
+  if(o.k==='good') S++;
+  setRep(rep+delta);
+  document.querySelectorAll('#opts .opt').forEach((b,i)=>{b.disabled=true; if(i===oi) b.classList.add('pick-'+o.k);});
+  const vClass=o.k==='good'?'g':o.k==='warn'?'w':'b';
+  const vIcon=o.k==='good'?'✔ Buena decisión':o.k==='warn'?'➖ Decisión regular':'✘ Mala decisión';
+  const fb=document.getElementById('fb');
+  fb.className='fb show';
+  fb.innerHTML=`<div class="verdict ${vClass}">${vIcon} <span style="color:var(--muted);font-weight:400">(${delta>0?'+':''}${delta} reputación)</span></div>
+    <div>${o.fb}</div><div class="law">⚖️ ${o.law}</div>`;
+  const last = si===cur.length-1;
+  document.getElementById('nav').innerHTML=
+    `<button class="btn" onclick="${last?'levelDone()':'renderScene('+(si+1)+')'}">${last?'Terminar nivel ★':'Continuar →'}</button>`;
+}
+
+function levelDone(){
+  if(rep>=60){ passLevel(false); }
+  else { challenge(); }
+}
+
+let retoAns=false;
+function challenge(){
+  retoAns=false; hud.hidden=true; setTop('sub');
+  const r=RETOS[L];
+  app.innerHTML=`
+    <div class="center">
+      <div class="illus"><div class="ring">${ICON['key']}</div></div>
+      <span class="eyebrow">🔒 Reto de recuperación</span>
+      <h2 style="font-size:20px;margin:4px 0 6px;color:var(--plum-d)">No alcanzaste el puntaje para pasar (${rep}/100)</h2>
+      <p class="scene">Resuelve este acertijo para desbloquear el nivel. ¡Ojo! Las dos opciones se parecen mucho.</p>
+    </div>
+    <p class="prompt">${r.q}</p>
+    <div class="opts" id="opts">
+      ${r.opts.map((o,i)=>`<button class="opt" onclick="resolveReto(${i})">${o.t}</button>`).join('')}
+    </div>
+    <div class="fb" id="fb"></div>
+    <div class="nav" id="nav"></div>`;
+}
+function resolveReto(i){
+  if(retoAns) return; retoAns=true;
+  const r=RETOS[L], o=r.opts[i];
+  document.querySelectorAll('#opts .opt').forEach((b,idx)=>{b.disabled=true; if(idx===i) b.classList.add(o.ok?'pick-good':'pick-bad');});
+  const fb=document.getElementById('fb'); fb.className='fb show';
+  if(o.ok){
+    fb.innerHTML=`<div class="verdict g">✔ ¡Correcto! Desbloqueaste el nivel</div><div class="law">⚖️ ${r.law}</div>`;
+    document.getElementById('nav').innerHTML=`<button class="btn" onclick="passLevel(true)">Continuar →</button>`;
+  } else {
+    fb.innerHTML=`<div class="verdict b">✘ Incorrecto · esa parece válida, pero no lo es</div><div class="law">⚖️ ${r.law}</div>`;
+    document.getElementById('nav').innerHTML=`<button class="btn ghost" onclick="menu()">☰ Menú</button><button class="btn" onclick="startLevel(${L})">↻ Reintentar nivel</button>`;
+  }
+}
+function passLevel(recovered){
+  const finalRep = recovered ? Math.max(rep,60) : rep;
+  if(scores[L]===null || finalRep>scores[L]) scores[L]=finalRep;
+  hud.hidden=true; setTop('sub');
+  const l=LEVELS[L], total=cur.length;
+  const nextIncomplete = LEVELS.findIndex((_,i)=>scores[i]===null);
+  app.innerHTML=`
+    <div class="center">
+      <div class="badge">${ICON[finalRep>=85?'medal':'trophy']}</div>
+      <span class="eyebrow">${l.n} · ${recovered?'Recuperado':'Completado'}</span>
+      <div class="score-big">${scores[L]}<span style="font-size:22px;color:var(--muted)">/100</span></div>
+      <p class="scene" style="color:var(--muted)">Aciertos: ${S} / ${total}${recovered?' · aprobaste resolviendo el reto':''}.</p>
+    </div>
+    <div class="nav" style="justify-content:center;flex-wrap:wrap">
+      <button class="btn ghost" onclick="menu()">☰ Volver al menú</button>
+      ${nextIncomplete>-1?`<button class="btn" onclick="startLevel(${nextIncomplete})">Siguiente nivel →</button>`
+        :`<button class="btn" onclick="finalScreen()">★ Ver resultado final</button>`}
+    </div>`;
+}
+
+function finalScreen(){
+  hud.hidden=true; setTop('sub');
+  const done=scores.filter(s=>s!==null);
+  const avg = done.length? Math.round(done.reduce((a,b)=>a+b,0)/done.length) : 0;
+  let rank,msg;
+  if(done.length<4){ rank="Progreso parcial"; msg=`Has completado ${done.length} de 4 niveles. Termina todos para tu resultado integral.`; }
+  else if(avg>=85){ rank="Competente Estratégico"; msg="Integras ética y ley con criterio profesional."; }
+  else if(avg>=60){ rank="Competente Autónomo"; msg="Buen dominio; afina algunos fundamentos legales."; }
+  else if(avg>=40){ rank="Competente Básico"; msg="Vas por buen camino, refuerza el sustento jurídico."; }
+  else { rank="En formación"; msg="Repasa los principios y las leyes y vuelve a intentarlo."; }
+  app.innerHTML=`
+    <div class="center">
+      <div class="badge">${ICON['trophy']}</div>
+      <span class="eyebrow">Resultado final</span>
+      <div class="score-big">${avg}<span style="font-size:22px;color:var(--muted)">/100</span></div>
+      <div class="rank">${rank}</div>
+      <p class="scene" style="color:var(--muted)">${msg}</p>
+      <div class="pills" style="margin-top:12px">
+        ${LEVELS.map((l,i)=>`<span class="pill">${l.n.split('·')[1].trim()}: ${scores[i]!==null?scores[i]+'/100':'—'}</span>`).join('')}
+      </div>
+    </div>
+    <div class="legal">
+      <h4>Congruencia ética y legal de este proyecto</h4>
+      <h4>· Aviso de privacidad</h4>Este juego es educativo y <b>no recaba ni almacena datos personales</b>; todo corre en tu navegador.
+      <h4>· Licenciamiento</h4>Código bajo licencia <b>MIT</b>; contenidos bajo <b>Creative Commons BY 4.0</b>. Puedes reutilizar citando a los autores.
+      <h4>· Créditos y atribuciones</h4>Diseño y desarrollo: equipo de la asignatura. Marco legal citado: CPEUM, LFPDPPP, LFDA, LFPPI, Código Penal Federal y LFPC (textos oficiales de referencia).
+    </div>
+    <div class="nav" style="justify-content:center;gap:12px;flex-wrap:wrap">
+      <button class="btn ghost" onclick="menu()">☰ Menú</button>
+      <button class="btn" onclick="resetAll()">↻ Reiniciar todo</button>
+    </div>`;
+}
+
+function resetAll(){ for(let i=0;i<4;i++) scores[i]=null; intro(); }
+
+intro();
+</script>
+
+</body>
+</html>
